@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bilal ❤️</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:linear-gradient(#ffb6d9,#ff6fae);
+font-family:Arial, Helvetica, sans-serif;
+height:100vh;
+}
+
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+color:white;
+}
+
+.hidden{display:none;}
+
+button{
+padding:14px 30px;
+font-size:20px;
+border:none;
+border-radius:40px;
+background:white;
+color:#ff3b8d;
+font-weight:bold;
+}
+
+.heart{
+position:absolute;
+color:white;
+animation:float 6s linear infinite;
+font-size:20px;
+opacity:.8;
+pointer-events:none;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh);opacity:0;}
+20%{opacity:1;}
+100%{transform:translateY(-10vh);opacity:0;}
+}
+
+#bubble{
+position:absolute;
+top:18%;
+font-size:22px;
+font-weight:bold;
+padding:10px 20px;
+max-width:80%;
+z-index:10;
+}
+
+.pet{
+font-size:70px;
+cursor:grab;
+user-select:none;
+position:absolute;
+left:20px;
+}
+
+.pet-name{
+position:absolute;
+left:40px;
+color:white;
+font-weight:bold;
+}
+
+#lucy{top:40%;}
+#lucy-name{top:52%;}
+#cloo{top:60%;}
+#cloo-name{top:72%;}
+
+#plane{
+position:absolute;
+right:40px;
+top:50%;
+font-size:80px;
+transition:transform .3s;
+}
+
+.shake{
+animation:shake .3s;
+}
+
+@keyframes shake{
+0%{transform:translateX(0);}
+25%{transform:translateX(-5px);}
+50%{transform:translateX(5px);}
+75%{transform:translateX(-5px);}
+100%{transform:translateX(0);}
+}
+
+.fly{
+animation:flyAcross 1.2s forwards;
+}
+
+@keyframes flyAcross{
+0%{right:40px;}
+100%{right:110%;}
+}
+
+.big-heart{
+position:absolute;
+font-size:80px;
+opacity:0;
+animation:heartPop 0.6s forwards;
+pointer-events:none;
+}
+
+@keyframes heartPop{
+0%{transform:scale(0);opacity:0;}
+50%{transform:scale(1.2);opacity:1;}
+100%{transform:scale(1);opacity:1;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loading" class="screen">
+<h2>Loading Puppy Eyes for Bilal...</h2>
+</div>
+
+<div id="start" class="screen hidden">
+<h1>Bilal ❤️</h1>
+<button onclick="startGame()">Start</button>
+</div>
+
+<div id="game" class="screen hidden">
+
+<div id="bubble"></div>
+
+<div id="lucy" class="pet">🐱</div>
+<div id="lucy-name" class="pet-name">Lucy</div>
+
+<div id="cloo" class="pet">🐶</div>
+<div id="cloo-name" class="pet-name">Cloo</div>
+
+<div id="plane">✈️</div>
+
+</div>
+
+<script>
+
+const phrases=[
+"you're so far but always on my mind",
+"congrats you're the biggest dumdum",
+"oop, where's your waist????",
+"Kaaaaazeb",
+"Happy valentine's habibi",
+"I love you"
+];
+
+let current=0;
+let dragging=null;
+let offsetX=0, offsetY=0;
+
+const bubble=document.getElementById("bubble");
+const plane=document.getElementById("plane");
+const lucy=document.getElementById("lucy");
+const cloo=document.getElementById("cloo");
+
+function createHearts(){
+for(let i=0;i<20;i++){
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDelay=Math.random()*5+"s";
+document.body.appendChild(h);
+}
+}
+
+createHearts();
+
+setTimeout(()=>{
+document.getElementById("loading").classList.add("hidden");
+document.getElementById("start").classList.remove("hidden");
+},2000);
+
+function startGame(){
+document.getElementById("start").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+showPhrase();
+}
+
+function showPhrase(){
+bubble.innerText=phrases[current];
+if(current===phrases.length-1){
+fillWithBigHearts();
+}
+}
+
+function fillWithBigHearts(){
+const heartCount=25;
+for(let i=0;i<heartCount;i++){
+setTimeout(()=>{
+let bigHeart=document.createElement("div");
+bigHeart.className="big-heart";
+bigHeart.innerHTML="❤️";
+bigHeart.style.left=Math.random()*90+"vw";
+bigHeart.style.top=Math.random()*90+"vh";
+bigHeart.style.animationDelay=(i*0.05)+"s";
+document.body.appendChild(bigHeart);
+},i*80);
+}
+}
+
+function nextPhrase(){
+current++;
+if(current>=phrases.length)return;
+showPhrase();
+plane.classList.remove("fly");
+plane.style.right="40px";
+resetPets();
+}
+
+function resetPets(){
+lucy.style.left="20px";
+lucy.style.top="40%";
+cloo.style.left="20px";
+cloo.style.top="60%";
+}
+
+function startDrag(e){
+dragging=e.target;
+const rect=dragging.getBoundingClientRect();
+offsetX=e.clientX-rect.left;
+offsetY=e.clientY-rect.top;
+}
+
+function moveDrag(e){
+if(!dragging)return;
+dragging.style.left=(e.clientX-offsetX)+"px";
+dragging.style.top=(e.clientY-offsetY)+"px";
+
+plane.classList.add("shake");
+setTimeout(()=>plane.classList.remove("shake"),200);
+
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=(window.innerWidth-100)+"px";
+heart.style.top="50%";
+heart.style.animationDuration="2s";
+document.body.appendChild(heart);
+}
+
+function endDrag(e){
+if(!dragging)return;
+
+const planeRect=plane.getBoundingClientRect();
+const petRect=dragging.getBoundingClientRect();
+
+if(
+petRect.right>planeRect.left &&
+petRect.left<planeRect.right &&
+petRect.bottom>planeRect.top &&
+petRect.top<planeRect.bottom
+){
+document.getElementById("game").classList.add("shake");
+plane.classList.add("fly");
+setTimeout(()=>{
+document.getElementById("game").classList.remove("shake");
+nextPhrase();
+},1200);
+}
+
+dragging=null;
+}
+
+document.querySelectorAll(".pet").forEach(p=>{
+p.addEventListener("pointerdown",startDrag);
+});
+
+document.addEventListener("pointermove",moveDrag);
+document.addEventListener("pointerup",endDrag);
+
+</script>
+
+</body>
+</html>
